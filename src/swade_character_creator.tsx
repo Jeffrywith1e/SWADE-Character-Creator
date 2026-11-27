@@ -2260,82 +2260,200 @@ function PrintableCharacterSheet({
         </div>
       </div>
 
-      {/* Hindrances & Edges */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="print-card rounded-lg p-4">
-          <h2 className="mb-2 border-b border-slate-300 pb-1 text-sm font-bold uppercase">
-            Hindrances
-          </h2>
-          {hindrances.length === 0 ? (
-            <p className="text-xs text-slate-500">None selected.</p>
-          ) : (
-            <ul className="list-disc pl-5 text-sm space-y-1">
-              {hindrances.map((h: any, idx: number) => (
-                <li key={h.id ?? h.name ?? idx}>
-                  {typeof h === 'string'
-                    ? h
-                    : `${h.name}${h.severity ? ` (${h.severity})` : ''}`}
-                </li>
-              ))}
-            </ul>
-          )}
+{/* ========================================================================
+          PRINT-ONLY CHARACTER SHEET (SWADE LAYOUT)
+      ======================================================================== */}
+      <div className="print-only space-y-3 text-slate-900">
+        {/* Header & Trackers */}
+        <div className="print-card rounded-lg p-3">
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-300 pb-2">
+            <div>
+              <h1 className="text-xl font-extrabold">
+                {character.concept?.name || 'Unnamed Hero'}
+              </h1>
+              <p className="text-xs text-slate-600">
+                {character.concept?.concept || 'SWADE Character'}
+              </p>
+            </div>
+            <div className="text-right text-xs space-y-0.5">
+              <div>
+                <span className="font-semibold">Ancestry:</span>{' '}
+                {activeAncestry.id === 'custom' && character.concept?.customAncestryName
+                  ? character.concept.customAncestryName
+                  : activeAncestry.name}
+              </div>
+              <div>
+                <span className="font-semibold">Rank:</span> {character.meta?.rank || 'Novice'}
+              </div>
+              <div>
+                <span className="font-semibold">Starting Funds:</span> $
+                {derivedStats.startingFunds.toLocaleString()}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-2.5 grid grid-cols-4 gap-2 text-center">
+            <div className="rounded border border-slate-300 p-1.5">
+              <div className="text-[10px] font-bold uppercase text-slate-500">Pace</div>
+              <div className="text-base font-bold">{derivedStats.pace}</div>
+            </div>
+            <div className="rounded border border-slate-300 p-1.5">
+              <div className="text-[10px] font-bold uppercase text-slate-500">Parry</div>
+              <div className="text-base font-bold">{derivedStats.parry}</div>
+            </div>
+            <div className="rounded border border-slate-300 p-1.5">
+              <div className="text-[10px] font-bold uppercase text-slate-500">Toughness</div>
+              <div className="text-base font-bold">
+                {derivedStats.totalToughness}{' '}
+                <span className="text-xs font-normal text-slate-600">
+                  ({derivedStats.armor})
+                </span>
+              </div>
+            </div>
+            <div className="rounded border border-slate-300 p-1.5">
+              <div className="text-[10px] font-bold uppercase text-slate-500">Size</div>
+              <div className="text-base font-bold">
+                {derivedStats.totalSize >= 0 ? `+${derivedStats.totalSize}` : derivedStats.totalSize}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-2.5 grid grid-cols-2 gap-2 text-xs">
+            <div className="flex items-center justify-between rounded border border-slate-300 px-2.5 py-1.5">
+              <span className="font-bold uppercase">Wounds</span>
+              <span className="font-mono tracking-wider">
+                ☐ -1 &nbsp; ☐ -2 &nbsp; ☐ -3 &nbsp; ☐ Incap.
+              </span>
+            </div>
+            <div className="flex items-center justify-between rounded border border-slate-300 px-2.5 py-1.5">
+              <span className="font-bold uppercase">Fatigue</span>
+              <span className="font-mono tracking-wider">
+                ☐ -1 &nbsp; ☐ -2 &nbsp; ☐ Exhausted
+              </span>
+            </div>
+          </div>
         </div>
 
-        <div className="print-card rounded-lg p-4">
-          <h2 className="mb-2 border-b border-slate-300 pb-1 text-sm font-bold uppercase">
-            Edges
-          </h2>
-          {edges.length === 0 ? (
-            <p className="text-xs text-slate-500">None selected.</p>
-          ) : (
-            <ul className="list-disc pl-5 text-sm space-y-1">
-              {edges.map((e: any, idx: number) => (
-                <li key={e.id ?? e.name ?? idx}>
-                  {typeof e === 'string' ? e : e.name}
-                </li>
+        {/* Attributes & Skills */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="print-card rounded-lg p-3">
+            <h2 className="mb-1.5 border-b border-slate-300 pb-1 text-xs font-bold uppercase">
+              Attributes
+            </h2>
+            <div className="space-y-1 text-xs">
+              {(['agility', 'smarts', 'spirit', 'strength', 'vigor'] as const).map((attr) => (
+                <div key={attr} className="flex items-center justify-between py-0.5">
+                  <span className="capitalize font-medium">{attr}</span>
+                  <span className="font-mono font-bold">
+                    {character.attributes?.[attr] || 'd4'}
+                  </span>
+                </div>
               ))}
-            </ul>
-          )}
+            </div>
+          </div>
+
+          <div className="print-card rounded-lg p-3">
+            <h2 className="mb-1.5 border-b border-slate-300 pb-1 text-xs font-bold uppercase">
+              Skills
+            </h2>
+            {Object.entries(character.skills || {}).filter(
+              ([, die]) => die && die !== 'Untrained'
+            ).length === 0 ? (
+              <p className="text-xs text-slate-500">No trained skills recorded.</p>
+            ) : (
+              <div className="space-y-1 text-xs">
+                {Object.entries(character.skills || {})
+                  .filter(([, die]) => die && die !== 'Untrained')
+                  .map(([skillName, die]) => (
+                    <div key={skillName} className="flex items-center justify-between py-0.5">
+                      <span>{skillName}</span>
+                      <span className="font-mono font-bold">{String(die)}</span>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Hindrances & Edges */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="print-card rounded-lg p-3">
+            <h2 className="mb-1.5 border-b border-slate-300 pb-1 text-xs font-bold uppercase">
+              Hindrances
+            </h2>
+            {!character.hindrances || character.hindrances.length === 0 ? (
+              <p className="text-xs text-slate-500">None selected.</p>
+            ) : (
+              <ul className="list-disc pl-4 text-xs space-y-1">
+                {character.hindrances.map((h: any, idx: number) => (
+                  <li key={h.id ?? h.name ?? idx}>
+                    {typeof h === 'string'
+                      ? h
+                      : `${h.name}${h.severity ? ` (${h.severity})` : ''}`}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="print-card rounded-lg p-3">
+            <h2 className="mb-1.5 border-b border-slate-300 pb-1 text-xs font-bold uppercase">
+              Edges
+            </h2>
+            {!character.edges || character.edges.length === 0 ? (
+              <p className="text-xs text-slate-500">None selected.</p>
+            ) : (
+              <ul className="list-disc pl-4 text-xs space-y-1">
+                {character.edges.map((e: any, idx: number) => (
+                  <li key={e.id ?? e.name ?? idx}>
+                    {typeof e === 'string' ? e : e.name}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        {/* Gear Modifiers & Notes */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="print-card rounded-lg p-3">
+            <h2 className="mb-1.5 border-b border-slate-300 pb-1 text-xs font-bold uppercase">
+              Gear & Modifiers
+            </h2>
+            <div className="space-y-1 text-xs">
+              <div className="flex justify-between">
+                <span>Armor Bonus</span>
+                <span className="font-mono font-bold">{derivedStats.armor}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Pace / Parry / Toughness Mods</span>
+                <span className="font-mono font-bold">
+                  {character.gearAndMods?.paceBonus || 0} /{' '}
+                  {character.gearAndMods?.parryBonus || 0} /{' '}
+                  {character.gearAndMods?.toughnessBonus || 0}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>Base Starting Funds</span>
+                <span className="font-mono font-bold">
+                  ${Number(character.gearAndMods?.baseStartingFunds || 500).toLocaleString()}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="print-card rounded-lg p-3">
+            <h2 className="mb-1.5 border-b border-slate-300 pb-1 text-xs font-bold uppercase">
+              Notes
+            </h2>
+            {character.concept?.notes ? (
+              <p className="text-xs whitespace-pre-line">{character.concept.notes}</p>
+            ) : (
+              <p className="text-xs text-slate-500">No notes recorded.</p>
+            )}
+          </div>
         </div>
       </div>
-
-      {/* Gear & Powers */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="print-card rounded-lg p-4">
-          <h2 className="mb-2 border-b border-slate-300 pb-1 text-sm font-bold uppercase">
-            Gear & Weapons
-          </h2>
-          {gear.length === 0 ? (
-            <p className="text-xs text-slate-500">No gear listed.</p>
-          ) : (
-            <ul className="list-disc pl-5 text-sm space-y-1">
-              {gear.map((item: any, idx: number) => (
-                <li key={item.id ?? item.name ?? idx}>
-                  {typeof item === 'string' ? item : item.name}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <div className="print-card rounded-lg p-4">
-          <h2 className="mb-2 border-b border-slate-300 pb-1 text-sm font-bold uppercase">
-            Powers & Notes
-          </h2>
-          {powers.length > 0 && (
-            <ul className="list-disc pl-5 text-sm space-y-1 mb-2">
-              {powers.map((p: any, idx: number) => (
-                <li key={p.id ?? p.name ?? idx}>
-                  {typeof p === 'string' ? p : p.name}
-                </li>
-              ))}
-            </ul>
-          )}
-          {character?.notes && (
-            <p className="text-xs whitespace-pre-line text-slate-700">{character.notes}</p>
-          )}
-        </div>
-      </div>
-    </div>
+      
   );
 }
