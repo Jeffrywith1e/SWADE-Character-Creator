@@ -2174,37 +2174,7 @@ function PrintableCharacterSheet({
     toughness: string | number;
   };
 }) {
-  const attributes = character?.attributes ?? {};
-  const skills = Array.isArray(character?.skills) ? character.skills : [];
-  const hindrances = Array.isArray(character?.hindrances) ? character.hindrances : [];
-  const edges = Array.isArray(character?.edges) ? character.edges : [];
-  const gear = Array.isArray(character?.gear) ? character.gear : [];
-  const powers = Array.isArray(character?.powers) ? character.powers : [];
 
-  return (
-    <div className="print-only space-y-4 text-slate-900">
-      {/* Header / Concept */}
-      <div className="print-card rounded-lg p-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-300 pb-2">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">
-              {character?.name || 'Unnamed Hero'}
-            </h1>
-            <p className="text-sm text-slate-600">
-              {character?.concept || 'SWADE Character'}
-            </p>
-          </div>
-          <div className="text-right text-sm">
-            <div>
-              <span className="font-semibold">Ancestry:</span>{' '}
-              {character?.ancestry || 'Human'}
-            </div>
-            <div>
-              <span className="font-semibold">Rank:</span>{' '}
-              {character?.rank || 'Novice'}
-            </div>
-          </div>
-        </div>
 
         {/* Derived Stats */}
         <div className="mt-3 grid grid-cols-3 gap-3 text-center">
