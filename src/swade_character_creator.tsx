@@ -2174,22 +2174,6 @@ function PrintableCharacterSheet({
     toughness: string | number;
 
 
-        {/* Derived Stats */}
-        <div className="mt-3 grid grid-cols-3 gap-3 text-center">
-          <div className="rounded border border-slate-300 p-2">
-            <div className="text-xs font-semibold uppercase text-slate-500">Pace</div>
-            <div className="text-lg font-bold">{derivedStats.pace}</div>
-          </div>
-          <div className="rounded border border-slate-300 p-2">
-            <div className="text-xs font-semibold uppercase text-slate-500">Parry</div>
-            <div className="text-lg font-bold">{derivedStats.parry}</div>
-          </div>
-          <div className="rounded border border-slate-300 p-2">
-            <div className="text-xs font-semibold uppercase text-slate-500">Toughness</div>
-            <div className="text-lg font-bold">{derivedStats.toughness}</div>
-          </div>
-        </div>
-      </div>
 
       {/* Attributes & Skills */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
