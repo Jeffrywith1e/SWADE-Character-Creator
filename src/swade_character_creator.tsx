@@ -2175,42 +2175,6 @@ function PrintableCharacterSheet({
 
 
 
-      {/* Attributes & Skills */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="print-card rounded-lg p-4">
-          <h2 className="mb-2 border-b border-slate-300 pb-1 text-sm font-bold uppercase">
-            Attributes
-          </h2>
-          <dl className="space-y-1.5 text-sm">
-            {Object.entries(attributes).map(([attr, die]) => (
-              <div key={attr} className="flex justify-between">
-                <dt className="capitalize font-medium">{attr}</dt>
-                <dd className="font-mono font-semibold">{String(die)}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        <div className="print-card rounded-lg p-4">
-          <h2 className="mb-2 border-b border-slate-300 pb-1 text-sm font-bold uppercase">
-            Skills
-          </h2>
-          {skills.length === 0 ? (
-            <p className="text-xs text-slate-500">No skills recorded.</p>
-          ) : (
-            <ul className="space-y-1 text-sm">
-              {skills.map((skill: any, idx: number) => (
-                <li key={skill.id ?? skill.name ?? idx} className="flex justify-between">
-                  <span>{typeof skill === 'string' ? skill : skill.name}</span>
-                  {typeof skill === 'object' && skill.die && (
-                    <span className="font-mono font-semibold">{skill.die}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
 
 {/* ========================================================================
           PRINT-ONLY CHARACTER SHEET (SWADE LAYOUT)
