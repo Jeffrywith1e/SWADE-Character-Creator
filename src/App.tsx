@@ -1,4 +1,4 @@
-import SwadeCharacterCreator from './SWADE-Character-Creator'
+import SwadeCharacterCreator from './swade_character_creator'
 
 export function App() {
   return <SwadeCharacterCreator />
