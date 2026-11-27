@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Printer } from 'lucide-react';
 import {
   Shield,
   Sword,
@@ -2142,6 +2143,190 @@ export default function App() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+<button
+  type="button"
+  onClick={() => window.print()}
+  className="no-print inline-flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm font-medium text-slate-100 hover:bg-slate-700 transition"
+>
+  <Printer className="h-4 w-4" />
+  Print Sheet
+</button>
+function PrintableCharacterSheet({
+  character,
+  derivedStats,
+}: {
+  character: Record<string, any>;
+  derivedStats: {
+    pace: number | string;
+    parry: number | string;
+    toughness: string | number;
+  };
+}) {
+  const attributes = character?.attributes ?? {};
+  const skills = Array.isArray(character?.skills) ? character.skills : [];
+  const hindrances = Array.isArray(character?.hindrances) ? character.hindrances : [];
+  const edges = Array.isArray(character?.edges) ? character.edges : [];
+  const gear = Array.isArray(character?.gear) ? character.gear : [];
+  const powers = Array.isArray(character?.powers) ? character.powers : [];
+
+  return (
+    <div className="print-only space-y-4 text-slate-900">
+      {/* Header / Concept */}
+      <div className="print-card rounded-lg p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-300 pb-2">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">
+              {character?.name || 'Unnamed Hero'}
+            </h1>
+            <p className="text-sm text-slate-600">
+              {character?.concept || 'SWADE Character'}
+            </p>
+          </div>
+          <div className="text-right text-sm">
+            <div>
+              <span className="font-semibold">Ancestry:</span>{' '}
+              {character?.ancestry || 'Human'}
+            </div>
+            <div>
+              <span className="font-semibold">Rank:</span>{' '}
+              {character?.rank || 'Novice'}
+            </div>
+          </div>
+        </div>
+
+        {/* Derived Stats */}
+        <div className="mt-3 grid grid-cols-3 gap-3 text-center">
+          <div className="rounded border border-slate-300 p-2">
+            <div className="text-xs font-semibold uppercase text-slate-500">Pace</div>
+            <div className="text-lg font-bold">{derivedStats.pace}</div>
+          </div>
+          <div className="rounded border border-slate-300 p-2">
+            <div className="text-xs font-semibold uppercase text-slate-500">Parry</div>
+            <div className="text-lg font-bold">{derivedStats.parry}</div>
+          </div>
+          <div className="rounded border border-slate-300 p-2">
+            <div className="text-xs font-semibold uppercase text-slate-500">Toughness</div>
+            <div className="text-lg font-bold">{derivedStats.toughness}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Attributes & Skills */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="print-card rounded-lg p-4">
+          <h2 className="mb-2 border-b border-slate-300 pb-1 text-sm font-bold uppercase">
+            Attributes
+          </h2>
+          <dl className="space-y-1.5 text-sm">
+            {Object.entries(attributes).map(([attr, die]) => (
+              <div key={attr} className="flex justify-between">
+                <dt className="capitalize font-medium">{attr}</dt>
+                <dd className="font-mono font-semibold">{String(die)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div className="print-card rounded-lg p-4">
+          <h2 className="mb-2 border-b border-slate-300 pb-1 text-sm font-bold uppercase">
+            Skills
+          </h2>
+          {skills.length === 0 ? (
+            <p className="text-xs text-slate-500">No skills recorded.</p>
+          ) : (
+            <ul className="space-y-1 text-sm">
+              {skills.map((skill: any, idx: number) => (
+                <li key={skill.id ?? skill.name ?? idx} className="flex justify-between">
+                  <span>{typeof skill === 'string' ? skill : skill.name}</span>
+                  {typeof skill === 'object' && skill.die && (
+                    <span className="font-mono font-semibold">{skill.die}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      {/* Hindrances & Edges */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="print-card rounded-lg p-4">
+          <h2 className="mb-2 border-b border-slate-300 pb-1 text-sm font-bold uppercase">
+            Hindrances
+          </h2>
+          {hindrances.length === 0 ? (
+            <p className="text-xs text-slate-500">None selected.</p>
+          ) : (
+            <ul className="list-disc pl-5 text-sm space-y-1">
+              {hindrances.map((h: any, idx: number) => (
+                <li key={h.id ?? h.name ?? idx}>
+                  {typeof h === 'string'
+                    ? h
+                    : `${h.name}${h.severity ? ` (${h.severity})` : ''}`}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="print-card rounded-lg p-4">
+          <h2 className="mb-2 border-b border-slate-300 pb-1 text-sm font-bold uppercase">
+            Edges
+          </h2>
+          {edges.length === 0 ? (
+            <p className="text-xs text-slate-500">None selected.</p>
+          ) : (
+            <ul className="list-disc pl-5 text-sm space-y-1">
+              {edges.map((e: any, idx: number) => (
+                <li key={e.id ?? e.name ?? idx}>
+                  {typeof e === 'string' ? e : e.name}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      {/* Gear & Powers */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="print-card rounded-lg p-4">
+          <h2 className="mb-2 border-b border-slate-300 pb-1 text-sm font-bold uppercase">
+            Gear & Weapons
+          </h2>
+          {gear.length === 0 ? (
+            <p className="text-xs text-slate-500">No gear listed.</p>
+          ) : (
+            <ul className="list-disc pl-5 text-sm space-y-1">
+              {gear.map((item: any, idx: number) => (
+                <li key={item.id ?? item.name ?? idx}>
+                  {typeof item === 'string' ? item : item.name}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="print-card rounded-lg p-4">
+          <h2 className="mb-2 border-b border-slate-300 pb-1 text-sm font-bold uppercase">
+            Powers & Notes
+          </h2>
+          {powers.length > 0 && (
+            <ul className="list-disc pl-5 text-sm space-y-1 mb-2">
+              {powers.map((p: any, idx: number) => (
+                <li key={p.id ?? p.name ?? idx}>
+                  {typeof p === 'string' ? p : p.name}
+                </li>
+              ))}
+            </ul>
+          )}
+          {character?.notes && (
+            <p className="text-xs whitespace-pre-line text-slate-700">{character.notes}</p>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
