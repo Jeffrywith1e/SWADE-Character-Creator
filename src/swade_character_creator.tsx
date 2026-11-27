@@ -2172,8 +2172,6 @@ function PrintableCharacterSheet({
     pace: number | string;
     parry: number | string;
     toughness: string | number;
-  };
-}) {
 
 
         {/* Derived Stats */}
